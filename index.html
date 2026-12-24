@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FiberFlow - Fiber Cable Complaint Management System</title>
+    <meta name="description" content="A comprehensive web-based platform for lodging, tracking, and resolving fiber optic internet connection issues.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Developer/Demo Role Switcher Utility Bar -->
+    <div class="dev-switcher" id="dev-switcher">
+        <span class="dev-label">Demo Portals:</span>
+        <button class="dev-btn active" data-role="visitor" id="dev-btn-visitor">Visitor</button>
+        <button class="dev-btn" data-username="john_doe" data-role="customer">Customer (John)</button>
+        <button class="dev-btn" data-username="admin" data-role="admin">Admin (Sarah)</button>
+        <button class="dev-btn" data-username="tech_alex" data-role="technician">Tech (Alex)</button>
+        <button class="dev-btn" data-username="tech_marcus" data-role="technician">Tech (Marcus)</button>
+        <button class="dev-reset" id="dev-btn-reset" title="Reset LocalStorage to Seed Data">
+            &#8634;
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!--            LANDING / VISITOR PAGE          -->
+    <!-- ========================================== -->
+    <div id="view-visitor" class="landing-page">
+        <!-- Top Navbar -->
+        <header class="navbar">
+            <div class="logo-container">
+                <div class="logo-icon">F</div>
+                <span class="logo-text">FiberFlow</span>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle-btn" id="theme-toggle-visitor" title="Toggle Theme">&#9788;</button>
+                <button class="btn btn-secondary" onclick="scrollToAuth()">Access Portal</button>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <main class="hero-section">
+            <div class="hero-content">
+                <h1>High-Speed Support for Your <span>High-Speed Fiber</span>.</h1>
+                <p>Experiencing connection drops, slow speeds, or physical line damage? Lodge a complaint, track progress in real-time, and get back online faster with FiberFlow's automated routing system.</p>
+                <div class="hero-cta">
+                    <button class="btn btn-primary" onclick="focusAuth('register')">Register as Customer</button>
+                    <button class="btn btn-secondary" onclick="focusAuth('login')">Login to Account</button>
+                </div>
+            </div>
+            
+            <div class="hero-image-wrapper">
+                <div class="hero-shape"></div>
+                <!-- Interactive Authentication Container -->
+                <div class="auth-container" id="auth-card">
+                    <div class="auth-header">
+                        <h2 id="auth-title">Customer Login</h2>
+                        <p id="auth-subtitle">Welcome back! Please enter your credentials.</p>
+                    </div>
+
+                    <div class="auth-tabs" id="auth-tabs-row">
+                        <div class="auth-tab active" id="tab-login" onclick="setAuthTab('login')">Login</div>
+                        <div class="auth-tab" id="tab-register" onclick="setAuthTab('register')">Register</div>
+                    </div>
+
+                    <!-- Auth Form -->
+                    <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                        <!-- Hidden / Optional inputs dependent on login/register state -->
+                        <div class="form-group hidden" id="fg-name">
+                            <label class="form-label" for="auth-name">Full Name</label>
+                            <input class="form-input" type="text" id="auth-name" placeholder="John Doe">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="auth-username">Username</label>
+                            <input class="form-input" type="text" id="auth-username" required placeholder="john_doe or admin">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="auth-password">Password</label>
+                            <input class="form-input" type="password" id="auth-password" required placeholder="••••••••">
+                        </div>
+
+                        <div class="form-group hidden" id="fg-email">
+                            <label class="form-label" for="auth-email">Email Address</label>
+                            <input class="form-input" type="email" id="auth-email" placeholder="john@example.com">
+                        </div>
+
+                        <div class="form-group hidden" id="fg-phone">
+                            <label class="form-label" for="auth-phone">Phone Number</label>
+                            <input class="form-input" type="tel" id="auth-phone" placeholder="+1 (555) 000-0000">
+                        </div>
+
+                        <div class="form-group hidden" id="fg-address">
+                            <label class="form-label" for="auth-address">Physical Installation Address</label>
+                            <textarea class="form-input" id="auth-address" placeholder="123 Pine St, Floor 2..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-submit" id="auth-submit-btn">Login</button>
+
+                        <p class="auth-toggle-msg" id="auth-toggle-msg">
+                            Don't have an account? 
+                            <span class="auth-toggle-link" onclick="setAuthTab('register')">Sign up here</span>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer style="padding: 24px; text-align: center; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--border-color);">
+            &copy; 2026 FiberFlow Networks. For demo login: Customer (john_doe/customer123), Admin (admin/admin123), Technician (tech_alex/tech123).
+        </footer>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!--            PORTAL DASHBOARD LAYOUT         -->
+    <!-- ========================================== -->
+    <div id="view-dashboard" class="dashboard-layout hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="logo-container">
+                    <div class="logo-icon">F</div>
+                    <span class="logo-text">FiberFlow</span>
+                </div>
+
+                <div class="sidebar-user">
+                    <div class="avatar" id="nav-avatar">U</div>
+                    <div class="user-info">
+                        <div class="user-name" id="nav-username">User Name</div>
+                        <div class="user-role" id="nav-userrole">Role</div>
+                    </div>
+                </div>
+
+                <!-- Custom Menu generated dynamically by Role -->
+                <ul class="sidebar-menu" id="sidebar-menu-list">
+                    <!-- Menu items injected by Javascript -->
+                </ul>
+            </div>
+
+            <div class="sidebar-bottom">
+                <button class="theme-toggle-btn" id="theme-toggle-dashboard" style="width: 100%; margin-bottom: 12px; gap: 8px;">
+                    <span id="theme-icon">&#9788;</span> <span id="theme-text" style="font-size: 14px; font-weight: 600;">Light Mode</span>
+                </button>
+                <button class="btn btn-secondary" onclick="handleLogout()" style="width: 100%; justify-content: center;">
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            
+            <!-- Shared Header -->
+            <div class="page-header">
+                <div class="page-title">
+                    <h2 id="content-header-title">Dashboard</h2>
+                    <p id="content-header-subtitle">Welcome back to FiberFlow</p>
+                </div>
+                <div class="header-actions" id="content-header-actions">
+                    <!-- Dynamic Contextual Actions Button e.g. 'Lodge Complaint' -->
+                </div>
+            </div>
+
+            <!-- DYNAMIC SUB-VIEWS INJECTED HERE -->
+
+            <!-- ================= CUSTOMER PORTAL VIEWS ================= -->
+            <!-- 1. Customer Main Dashboard -->
+            <div id="panel-customer-home" class="panel-section hidden">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Active Complaints</span>
+                            <span class="metric-icon-box" style="background: rgba(2,132,197,0.1); color: var(--accent-blue);">!</span>
+                        </div>
+                        <span class="metric-val" id="cust-metric-active">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Resolved Complaints</span>
+                            <span class="metric-icon-box" style="background: rgba(5,150,105,0.1); color: var(--accent-green);">&#10004;</span>
+                        </div>
+                        <span class="metric-val" id="cust-metric-resolved">0</span>
+                    </div>
+                    <div class="metric-card" style="grid-column: span 2;">
+                        <div class="metric-header">
+                            <span class="metric-title">Subscription Address</span>
+                            <span class="metric-icon-box" style="background: rgba(124,58,237,0.1); color: var(--accent-purple);">&#8962;</span>
+                        </div>
+                        <span class="user-name" style="font-size: 15px; margin-top: 10px;" id="cust-metric-address">Not Set</span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">My Complaints History</h3>
+                        <button class="btn btn-primary" onclick="navigateToPanel('customer-lodge')">Lodge New Complaint</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Category</th>
+                                    <th>Lodged Date</th>
+                                    <th>Status</th>
+                                    <th>Technician</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customer-complaints-tbody">
+                                <!-- Data rows injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Customer Lodge Complaint Form -->
+            <div id="panel-customer-lodge" class="panel-section hidden">
+                <div class="panel" style="max-width: 600px; margin: 0 auto;">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Lodge Connection Complaint</h3>
+                    </div>
+                    <form id="lodge-complaint-form" onsubmit="handleLodgeSubmit(event)">
+                        <div class="form-group">
+                            <label class="form-label" for="complaint-category">Issue Category</label>
+                            <select class="form-select" id="complaint-category" required>
+                                <!-- Categories loaded from localStorage -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="complaint-desc">Details / Description</label>
+                            <textarea class="form-input" id="complaint-desc" required placeholder="Describe the problem, e.g. PON light is red, router resets constantly, speeds are low, etc."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <p style="font-size: 12px; color: var(--text-muted); line-height: 1.4;">
+                                <strong>Note:</strong> High priority issues (e.g. physical cable breaks) are dispatched automatically to line technicians.
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 12px; margin-top: 20px;">
+                            <button type="submit" class="btn btn-primary">Submit Complaint</button>
+                            <button type="button" class="btn btn-secondary" onclick="navigateToPanel('customer-home')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 3. Customer Profile View -->
+            <div id="panel-customer-profile" class="panel-section hidden">
+                <div class="panel" style="max-width: 600px; margin: 0 auto;">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Update Contact & Installation Profile</h3>
+                    </div>
+                    <form id="update-profile-form" onsubmit="handleProfileSubmit(event)">
+                        <div class="form-group">
+                            <label class="form-label" for="profile-name">Full Name</label>
+                            <input class="form-input" type="text" id="profile-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="profile-email">Email Address</label>
+                            <input class="form-input" type="email" id="profile-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="profile-phone">Phone Number</label>
+                            <input class="form-input" type="tel" id="profile-phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="profile-address">Installation Address</label>
+                            <textarea class="form-input" id="profile-address" required></textarea>
+                        </div>
+                        <div style="display: flex; gap: 12px; margin-top: 20px;">
+                            <button type="submit" class="btn btn-primary">Save Profile</button>
+                            <button type="button" class="btn btn-secondary" onclick="navigateToPanel('customer-home')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+
+            <!-- ================= ADMIN PORTAL VIEWS ================= -->
+            <!-- 1. Admin Main Dashboard -->
+            <div id="panel-admin-home" class="panel-section hidden">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Total Complaints</span>
+                            <span class="metric-icon-box" style="background: rgba(79,172,254,0.1); color: var(--accent-blue);">&#128196;</span>
+                        </div>
+                        <span class="metric-val" id="admin-metric-total">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Unassigned Pending</span>
+                            <span class="metric-icon-box" style="background: rgba(217,119,6,0.1); color: var(--accent-orange);">?</span>
+                        </div>
+                        <span class="metric-val" id="admin-metric-pending">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">In Progress</span>
+                            <span class="metric-icon-box" style="background: rgba(124,58,237,0.1); color: var(--accent-purple);">&#9881;</span>
+                        </div>
+                        <span class="metric-val" id="admin-metric-progress">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Resolved Tasks</span>
+                            <span class="metric-icon-box" style="background: rgba(5,150,105,0.1); color: var(--accent-green);">&#10004;</span>
+                        </div>
+                        <span class="metric-val" id="admin-metric-resolved">0</span>
+                    </div>
+                </div>
+
+                <!-- Admin Analytics / Visual Reports -->
+                <div class="report-grid">
+                    <!-- Complaints Category Chart Representation -->
+                    <div class="chart-container">
+                        <span class="panel-title" style="font-size: 15px; margin-bottom: 8px;">Complaints by Issue Type</span>
+                        <div class="chart-bars" id="admin-chart-categories">
+                            <!-- Injected bars -->
+                        </div>
+                    </div>
+
+                    <!-- Status Distribution Legend panel -->
+                    <div class="chart-container" style="justify-content: flex-start; gap: 20px;">
+                        <span class="panel-title" style="font-size: 15px;">Status Summary</span>
+                        <div class="chart-legend" id="admin-chart-legend">
+                            <!-- Injected percentages -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Complaints List Panel inside Dashboard -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Urgent Action Required</h3>
+                        <button class="btn btn-secondary" onclick="navigateToPanel('admin-complaints')">View All Complaints</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Category</th>
+                                    <th>Lodged Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-recent-complaints-tbody">
+                                <!-- Data injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Admin All Complaints List -->
+            <div id="panel-admin-complaints" class="panel-section hidden">
+                <div class="panel">
+                    <div class="filter-bar">
+                        <div class="search-input-wrapper">
+                            <span class="search-icon">&#128269;</span>
+                            <input type="text" class="search-input" id="admin-complaints-search" placeholder="Search by customer name, complaint ID, or keyword...">
+                        </div>
+                        <select class="filter-select" id="admin-complaints-filter-status" onchange="renderAdminComplaintsTable()">
+                            <option value="All">All Statuses</option>
+                            <option value="Pending">Pending Assignment</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                        <select class="filter-select" id="admin-complaints-filter-priority" onchange="renderAdminComplaintsTable()">
+                            <option value="All">All Priorities</option>
+                            <option value="High">High Priority</option>
+                            <option value="Medium">Medium Priority</option>
+                            <option value="Low">Low Priority</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Lodged Date</th>
+                                    <th>Status</th>
+                                    <th>Technician</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-all-complaints-tbody">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Admin Manage Customers Panel -->
+            <div id="panel-admin-customers" class="panel-section hidden">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Registered Customer Base</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer Name</th>
+                                    <th>Contact Info</th>
+                                    <th>Address</th>
+                                    <th>Joined Date</th>
+                                    <th>Total Complaints</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-customers-tbody">
+                                <!-- Data rows injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Admin Manage Categories Panel -->
+            <div id="panel-admin-categories" class="panel-section hidden">
+                <div class="grid-split">
+                    <!-- Left Side: Category Grid -->
+                    <div class="panel">
+                        <h3 class="panel-title" style="margin-bottom: 20px;">Existing Fiber Issue Types</h3>
+                        <div class="category-grid" id="admin-categories-grid">
+                            <!-- Injected categories cards -->
+                        </div>
+                    </div>
+
+                    <!-- Right Side: Add Category Form -->
+                    <div class="panel">
+                        <h3 class="panel-title" style="margin-bottom: 20px;">Register New Category</h3>
+                        <form id="add-category-form" onsubmit="handleCategorySubmit(event)">
+                            <div class="form-group">
+                                <label class="form-label" for="new-cat-name">Category Title</label>
+                                <input class="form-input" type="text" id="new-cat-name" required placeholder="e.g. WAN light off">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="new-cat-priority">Default Urgency Level</label>
+                                <select class="form-select" id="new-cat-priority" required>
+                                    <option value="Low">Low Priority</option>
+                                    <option value="Medium" selected>Medium Priority</option>
+                                    <option value="High">High Priority</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="new-cat-desc">Quick description / Troubleshooting tip</label>
+                                <textarea class="form-input" id="new-cat-desc" required placeholder="Inform tech about tools/configuration required..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Category</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ================= TECHNICIAN PORTAL VIEWS ================= -->
+            <!-- 1. Technician Dashboard -->
+            <div id="panel-technician-home" class="panel-section hidden">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Assigned Tasks</span>
+                            <span class="metric-icon-box" style="background: rgba(2,132,197,0.1); color: var(--accent-blue);">&#128221;</span>
+                        </div>
+                        <span class="metric-val" id="tech-metric-assigned">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">In Progress</span>
+                            <span class="metric-icon-box" style="background: rgba(124,58,237,0.1); color: var(--accent-purple);">&#9881;</span>
+                        </div>
+                        <span class="metric-val" id="tech-metric-progress">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Your Resolved Tickets</span>
+                            <span class="metric-icon-box" style="background: rgba(5,150,105,0.1); color: var(--accent-green);">&#10004;</span>
+                        </div>
+                        <span class="metric-val" id="tech-metric-resolved">0</span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Assigned Field Jobs</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Contact Address</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="technician-jobs-tbody">
+                                <!-- Job rows injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+        </main>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!--            DIALOGS & MODAL OVERLAYS        -->
+    <!-- ========================================== -->
+
+    <!-- Modal 1: Assign Technician (Admin) -->
+    <div class="modal-overlay" id="modal-assign-tech">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modal-assign-tech')">&times;</button>
+            <h3 class="modal-title">Assign Field Job</h3>
+            <form id="assign-tech-form" onsubmit="handleAssignSubmit(event)">
+                <input type="hidden" id="assign-complaint-id">
+                
+                <div class="form-group">
+                    <label class="form-label">Complaint ID</label>
+                    <input class="form-input" type="text" id="assign-display-id" readonly style="background: var(--bg-tertiary);">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="assign-tech-select">Choose Technician</label>
+                    <select class="form-select" id="assign-tech-select" required>
+                        <!-- Technicians injected by JS -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="assign-note">Assignment Instruction / Memo</label>
+                    <textarea class="form-input" id="assign-note" placeholder="Write additional field instructions for the technician..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary">Dispatch Technician</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-assign-tech')">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: View Details & Timeline (Shared) -->
+    <div class="modal-overlay" id="modal-complaint-detail">
+        <div class="modal-content" style="max-width: 600px;">
+            <button class="modal-close" onclick="closeModal('modal-complaint-detail')">&times;</button>
+            <h3 class="modal-title">Complaint File Details</h3>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; font-size:13px; margin-bottom: 20px; border-bottom:1px solid var(--border-color); padding-bottom:16px;">
+                <div>
+                    <span style="color:var(--text-muted); display:block;">File ID</span>
+                    <strong id="detail-id" style="font-size:15px; color:#4facfe;">CMP-000</strong>
+                </div>
+                <div>
+                    <span style="color:var(--text-muted); display:block;">Category / Priority</span>
+                    <strong id="detail-category">Slow Internet</strong> <span id="detail-priority-badge" class="badge">Medium</span>
+                </div>
+                <div>
+                    <span style="color:var(--text-muted); display:block;">Lodged By</span>
+                    <span id="detail-customer-name" style="font-weight:600;">Customer Name</span>
+                </div>
+                <div>
+                    <span style="color:var(--text-muted); display:block;">Assigned Tech</span>
+                    <span id="detail-tech-name" style="font-weight:600;">Not Assigned</span>
+                </div>
+                <div style="grid-column: span 2;">
+                    <span style="color:var(--text-muted); display:block;">Customer Stated Description</span>
+                    <p id="detail-description" style="font-size:13px; line-height:1.5; background:var(--bg-tertiary); padding:10px; border-radius:var(--radius-sm); margin-top:4px;">No description provided.</p>
+                </div>
+            </div>
+
+            <div>
+                <span class="panel-title" style="font-size:14px;">Resolution Logs & Work History</span>
+                <div class="timeline-container" id="detail-timeline-list">
+                    <!-- Dynamic timeline items loaded by JS -->
+                </div>
+            </div>
+
+            <div id="detail-resolution-block" class="hidden" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                <span style="color:var(--text-muted); display:block; font-size:11px; font-weight:700; text-transform:uppercase;">Resolution Work Note</span>
+                <p id="detail-resolution-notes" style="font-size:13px; font-style:italic; line-height:1.4; color:var(--accent-green); margin-top:4px;">No notes.</p>
+            </div>
+
+            <div style="margin-top:24px; text-align:right;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('modal-complaint-detail')">Close Document</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Update Work Progress & Resolve (Technician) -->
+    <div class="modal-overlay" id="modal-tech-update">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modal-tech-update')">&times;</button>
+            <h3 class="modal-title">Update Job Status</h3>
+            <form id="tech-update-form" onsubmit="handleTechUpdateSubmit(event)">
+                <input type="hidden" id="tech-update-complaint-id">
+                
+                <div class="form-group">
+                    <label class="form-label">Job ID</label>
+                    <input class="form-input" type="text" id="tech-update-display-id" readonly style="background: var(--bg-tertiary);">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="tech-update-status">Current Status</label>
+                    <select class="form-select" id="tech-update-status" onchange="toggleTechResolutionFields()" required>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Mark as Resolved</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="tech-update-note">Work Activity Progress Details</label>
+                    <textarea class="form-input" id="tech-update-note" required placeholder="Describe what you are doing (e.g. testing power level, rewiring fiber connector) or provide final resolution notes..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary">Update Job File</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modal-tech-update')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Seed scripts -->
+    <script src="mockData.js"></script>
+    <!-- App main script -->
+    <script src="app.js"></script>
+</body>
+</html>
